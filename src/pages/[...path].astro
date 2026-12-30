@@ -1,0 +1,59 @@
+---
+import '../style.css';
+export function getStaticPaths() {
+  const posts = Object.values(import.meta.glob('../posts/*.md', { eager: true }))
+    .map(({frontmatter, Content}) => ({...frontmatter, Content}))
+    .sort((a,b) => String(b.date).localeCompare(String(a.date)));
+  return ['ko','en'].flatMap(lang => {
+    const local = posts.filter(p => p.lang === lang);
+    const page = (path, post = null) => ({params:{path}, props:{lang, post, local,
+      translated: post && posts.some(p => p.lang !== lang && p.slug === post.slug)}});
+    return [page(lang), ...local.map(p => page(lang + '/' + p.slug, p))];
+  });
+}
+const {lang, post, local, translated} = Astro.props;
+const ko = lang === 'ko';
+const other = ko ? 'en' : 'ko';
+const brand = 'twoo';
+const motto = ko ? '빛은 빛에 이끌려 빛나리' : 'Light, drawn to light, shall shine.';
+const intro = ko ? '컴퓨터 공학을 공부하며 배운 것과 책을 읽다가 오래 마음에 남은 문장을 기록합니다.' : 'Notes on computer science, books, and the lines that stay with me.';
+const topics = ko ? ['컴퓨터 공학','독후감','명언'] : ['Computer Science','Books','Quotes'];
+const url = (l) => '/' + l + '/' + (post ? post.slug + '/' : '');
+const Content = post?.Content;
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <link rel='icon' href='/lumen.svg' type='image/svg+xml'/>
+  <title>{post ? post.title + ' | ' + brand : brand + ' · ' + topics.join(' / ')}</title>
+  <meta name="description" content={post?.summary ?? intro}/>
+  <link rel="canonical" href={new URL(url(lang), Astro.site)}/>
+  {(!post || translated) && ['ko','en'].map(l =>
+    <link rel="alternate" hreflang={l} href={new URL(url(l), Astro.site)}/>)}
+</head>
+<body>
+<header><a class="logo" href={'/'+lang+'/'}><img src="/lumen.svg" width="34" height="34" alt=""/> {brand}</a>
+{(!post || translated) && <a lang={other} href={url(other)}>{ko ? 'English' : '한국어'} ↗</a>}</header>
+<main>
+{post ? <article>
+  <small>{post.topic} · {post.date}</small>
+  <h1>{post.title}</h1><Content/>
+  <a href={'/' + lang + '/'}>← {ko ? '글 목록' : 'All posts'}</a>
+</article> : <>
+  <section class="intro">
+    <small>{topics.join('   /   ')}</small>
+    <h1>{motto}</h1><p>{intro}</p>
+  </section>
+  <h2>{ko ? '최근 글' : 'Latest posts'}</h2>
+  {local.length === 0 && <p>{ko ? '첫 글을 준비하고 있습니다.' : 'The first post is in the works.'}</p>}
+  {local.map(p => <section class="entry">
+    <small>{p.topic} · {p.date}</small>
+    <h3><a href={'/'+lang+'/'+p.slug+'/'}>{p.title}</a></h3><p>{p.summary}</p>
+  </section>)}
+</>}
+</main>
+<footer>© twoo0220</footer>
+</body>
+</html>
