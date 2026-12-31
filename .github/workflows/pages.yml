@@ -3,19 +3,16 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-permissions:
-  contents: read
-  pages: write
-  id-token: write
 concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      contents: read
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact_id }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,9 +20,47 @@ jobs:
           node-version: 24
       - run: npm install
       - run: npm run build
-      - run: test -s dist/ko/index.html && test -s dist/en/index.html && test -s dist/index.html
-      - uses: actions/upload-pages-artifact@v3
+      - name: Check generated pages
+        run: |
+          for page in index ko/index en/index ko/topics/notes/index en/topics/notes/index; do
+            test -s "dist/$page.html"
+          done
+      - id: upload
+        uses: actions/upload-pages-artifact@v4
         with:
+          name: github-pages
           path: dist
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Verify Pages artifact is visible in this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.build.outputs.artifact_id }}
+        run: |
+          if [[ -z "$ARTIFACT_ID" ]]; then
+            echo "::error::Upload did not return an artifact ID. Check the build job."
+            exit 1
+          fi
+          for attempt in {1..13}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages" \
+              --jq '.artifacts[] | select(.expired == false) | .id' | grep -Fxq "$ARTIFACT_ID"; then
+              echo "Found github-pages artifact $ARTIFACT_ID"
+              exit 0
+            fi
+            if (( attempt < 13 )); then sleep 5; fi
+          done
+          echo "::error::Cannot find github-pages artifact $ARTIFACT_ID in run $GITHUB_RUN_ID."
+          exit 1
       - id: deploy
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages
