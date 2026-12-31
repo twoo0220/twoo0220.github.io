@@ -4,24 +4,62 @@ slug: buddhas-last-words
 date: "2026-12-31"
 topic: Quotes
 title: The Buddha’s Last Words
-summary: A reflection on the Buddha’s final teaching beneath the sal trees and the things we put off until tomorrow.
+summary: Ānanda, make yourselves an island. Take refuge in yourselves and in no one else.
 cover: /buddha.png
 alt: The Buddha reclines between two flowering sal trees and addresses his disciples as blossoms fall.
+imageCredit: 'Image credit: Generated with OpenAI'
 ---
 
-> Whatever comes together through causes and conditions will pass away.  
-> Stay mindful and persevere.
+Ānanda,\
+I have grown old and frail. Many years have passed,\
+and I am now eighty years of age.
 
-The *Mahāparinibbāna Sutta* recounts the Buddha’s final words to his disciples as he lay between two sal trees in Kusinara. The lines above are a paraphrase of that teaching.
+Just as an old cart can barely move unless held together by leather straps,\
+so it seems to me that my body, too, is barely kept alive by leather straps.
 
-On a first reading, the words “pass away” catch my eye. When I read it again, it’s “persevere” that stays with me. If even the things we work hardest for will one day disappear, why keep trying to the very end?
+Enough, Ānanda.\
+Do not grieve, do not lament, Ānanda.
 
-Some evenings, out of the blue, you wonder how someone is doing. You pick up the phone, notice the time, and decide to call tomorrow. By the next day, the thought of calling doesn’t even cross your mind.
+Have I not told you\
+that we must part from all that we love and hold dear,\
+that it must pass away,\
+that it must change?
 
-Small impulses pass away, too. The urge to say thank you. The willingness to be the first to say you’re sorry.
+Ānanda,\
+all that has been born, has come into being, and has been formed is bound to break apart.\
+It cannot endure forever.
 
-If someone came to mind today, why not take a moment to ask how they are?
+To say to such a thing, “Never break apart,”\
+is to ask the impossible.
 
----
+Ānanda,\
+perhaps this thought will occur to you all:
 
-Source · [*Mahāparinibbāna Sutta*, Dīgha Nikāya 16, Part VI, §8](https://accesstoinsight.org/tipitaka/dn/dn.16.1-6.vaji.html)
+“Our teacher is with us no longer.\
+Our teacher’s instruction has come to an end.”
+
+Ānanda,\
+after I am gone,\
+the Dhamma and the Vinaya that I have taught and set forth for you\
+will be your teacher.
+
+Ānanda,\
+make yourselves an island.\
+Take refuge in yourselves\
+and in no one else.
+
+Make the truth your island and take refuge in the truth.\
+Take refuge in nothing else.
+
+What have I explained?\
+This is suffering.\
+This is the cause of suffering.\
+This is the way that leads to the cessation of suffering.
+
+Now, indeed, I urge you all:\
+All that has been formed is bound to pass away.\
+Be diligent and accomplish all that must be done.
+
+These are the last words of the Tathāgata.
+
+\- From The Buddha’s Last Words -

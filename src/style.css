@@ -62,7 +62,9 @@ img {max-width:100%}
   nav {height:auto;flex-wrap:wrap;justify-content:center;gap:10px 18px;padding:14px 0}
   .logo {width:100%;justify-content:center;margin:0}
 }
-article .cover {display:block;width:100%;height:auto;border-radius:12px;margin-bottom:28px}
+article .cover {margin:0 0 28px}
+article .cover img {display:block;width:100%;height:auto;border-radius:12px}
+article .cover figcaption {margin-top:8px;font-size:14px;line-height:1.5;color:var(--soft);text-align:right}
 article blockquote {margin:1.6em 0;padding:.4em 0 .4em 1.1em;border-left:3px solid var(--mint);font:600 1.15em/1.85 Georgia,Georgia Pro,serif}
 article blockquote p {margin:0}
 article hr {border:0;border-top:1px solid var(--rule);margin:2em 0 1em}
