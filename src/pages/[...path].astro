@@ -27,6 +27,10 @@ const topicName = key => topics[key]?.[lang] ?? key;
 const topicUrl = key => '/' + lang + '/topics/' + key + '/';
 const heading = category ? topicName(category) : ko ? '최근 글' : 'Latest posts';
 const Content = post?.Content;
+const position = post ? local.findIndex(item => item.id === post.id) : -1;
+// The archive is sorted newest first.
+const previous = position >= 0 ? local[position + 1] : undefined;
+const next = position > 0 ? local[position - 1] : undefined;
 ---
 <!doctype html>
 <html lang={lang}>
@@ -93,20 +97,50 @@ const Content = post?.Content;
     font-family:"Gowun Batang","Batang","AppleMyungjo",Georgia,serif;
     font-weight:400;
     display:flow-root;
-    padding-top:var(--gap);
+    padding-block:clamp(36px,5vw,60px) clamp(44px,6vw,72px);
     font-size:clamp(17px,1.65vw,19px);
-    line-height:1.95;
+    line-height:2.15;
+  }
+  .post-page .post-body > p {
+    margin-block:1.55em;
+    text-wrap:pretty;
+  }
+  .post-page .post-body > p:has(> small:only-child) {
+    line-height:1.65;
+  }
+  @media (max-width:600px) {
+    .post-page .post-body {line-height:2.05}
   }
   .post-page .post-body blockquote {font-family:inherit}
   .post-page .post-body > :first-child {margin-top:0}
   .post-page .post-body > :last-child {margin-bottom:0}
-  .post-page .back {
-    display:block;
-    margin-top:var(--gap);
-    padding-top:20px;
-    border-top:1px solid var(--rule);
-    font:14px/1.6 system-ui,sans-serif;
+  .post-page .post-list-link {
+    display:inline-flex;
+    align-items:center;
+    min-height:40px;
+    margin-bottom:16px;
+    font:600 14px/1.5 system-ui,sans-serif;
+    text-decoration:none;
   }
+  .post-page .post-pager {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:clamp(16px,4vw,40px);
+    margin-top:0;
+    border-top:1px solid var(--rule);
+  }
+  .post-pager a {
+    grid-row:1;
+    padding:20px 0 8px;
+    font:600 clamp(15px,1.5vw,17px)/1.5 system-ui,sans-serif;
+    color:inherit;
+    overflow-wrap:anywhere;
+    text-decoration:none;
+  }
+  .post-pager a[rel=prev] {grid-column:1}
+  .post-pager a[rel=next] {grid-column:2;text-align:right}
+  .post-pager span {display:block;margin-bottom:6px;font-size:14px;color:var(--highlight)}
+  .post-pager a:hover,.post-list-link:hover {text-decoration:underline;text-underline-offset:4px}
 </style>
 </head>
 <body>
@@ -126,6 +160,7 @@ const Content = post?.Content;
 </header>
 <main>
 {post ? <article class="post-page">
+  <a class="post-list-link" href={'/' + lang + '/#posts'}>← {ko ? '글 목록' : 'All posts'}</a>
   {post.cover && <figure class="cover">
     <img src={post.cover} alt={post.alt} />
     {post.imageCredit && <figcaption>{post.imageCredit}</figcaption>}
@@ -140,7 +175,14 @@ const Content = post?.Content;
     <h1>{post.title}</h1>
   </div>
   <div class="post-body"><Content/></div>
-  <a class="back" href={'/' + lang + '/#posts'}>← {ko ? '글 목록' : 'All posts'}</a>
+  {(previous || next) && <div class="post-pager" role="navigation" aria-label={ko ? '글 이동' : 'Post navigation'}>
+    {previous && <a rel="prev" href={'/' + lang + '/' + previous.slug + '/'}>
+      <span>← {ko ? '이전 글' : 'Previous post'}</span>{previous.title}
+    </a>}
+    {next && <a rel="next" href={'/' + lang + '/' + next.slug + '/'}>
+      <span>{ko ? '다음 글' : 'Next post'} →</span>{next.title}
+    </a>}
+  </div>}
 </article> : <>
   {!category && <div class="hero" aria-hidden="true"></div>}
   <section id="posts">
