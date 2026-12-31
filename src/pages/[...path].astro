@@ -51,6 +51,7 @@ const Content = post?.Content;
 </header>
 <main>
 {post ? <article>
+  {post.cover && <img class="cover" src={post.cover} alt={post.alt} />}
   <small>{post.topic} · {post.date}</small>
   <h1>{post.title}</h1><Content/>
   <a class="back" href={'/' + lang + '/#posts'}>← {ko ? '글 목록' : 'All posts'}</a>
