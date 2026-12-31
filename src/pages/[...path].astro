@@ -42,6 +42,72 @@ const Content = post?.Content;
   <link rel="canonical" href={new URL(url(lang), Astro.site)}/>
   {(!post || translated) && ['ko','en'].map(l =>
     <link rel="alternate" hreflang={l} href={new URL(url(l), Astro.site)}/>)}
+  {post && <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" />}
+<style is:global>
+  .post-page {
+    --highlight:var(--mint,var(--accent));
+    --gap:clamp(24px,4vw,40px);
+  }
+  .post-page .cover {margin:0 0 var(--gap)}
+  .post-page .cover figcaption {
+    margin:8px 0 0;
+    font:13px/1.55 system-ui,sans-serif;
+    color:var(--soft);
+    text-align:right;
+  }
+  .post-page .post-heading {
+    position:relative;
+    border-bottom:1px solid var(--rule);
+    padding-bottom:clamp(20px,3vw,30px);
+  }
+  .post-page .post-heading::after {
+    content:"";
+    position:absolute;
+    left:0;
+    bottom:-1px;
+    width:48px;
+    height:3px;
+    background:var(--highlight);
+  }
+  .post-page .post-meta {
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+    color:var(--soft);
+    font:14px/1.5 system-ui,sans-serif;
+  }
+  .post-page .post-meta a {font-weight:700;text-decoration:none}
+  .post-page .post-meta a:hover {text-decoration:underline}
+  .post-page time {border-left:1px solid var(--rule);padding-left:12px;font-variant-numeric:tabular-nums}
+  .post-page .kst {white-space:nowrap}
+  .post-page h1 {
+    margin:12px 0 0;
+    font-size:clamp(26px,4vw,42px);
+    font-weight:750;
+    line-height:1.35;
+    letter-spacing:-.035em;
+    text-wrap:balance;
+  }
+  .post-page .post-body {
+    font-family:"Gowun Batang","Batang","AppleMyungjo",Georgia,serif;
+    font-weight:400;
+    display:flow-root;
+    padding-top:var(--gap);
+    font-size:clamp(17px,1.65vw,19px);
+    line-height:1.95;
+  }
+  .post-page .post-body blockquote {font-family:inherit}
+  .post-page .post-body > :first-child {margin-top:0}
+  .post-page .post-body > :last-child {margin-bottom:0}
+  .post-page .back {
+    display:block;
+    margin-top:var(--gap);
+    padding-top:20px;
+    border-top:1px solid var(--rule);
+    font:14px/1.6 system-ui,sans-serif;
+  }
+</style>
 </head>
 <body>
 <header>
@@ -59,13 +125,21 @@ const Content = post?.Content;
   </nav>
 </header>
 <main>
-{post ? <article>
+{post ? <article class="post-page">
   {post.cover && <figure class="cover">
     <img src={post.cover} alt={post.alt} />
     {post.imageCredit && <figcaption>{post.imageCredit}</figcaption>}
   </figure>}
-  <small>{topics[post.topic] ? <a href={topicUrl(post.topic)}>{topicName(post.topic)}</a> : post.topic} · {post.date}</small>
-  <h1>{post.title}</h1><Content/>
+  <div class="post-heading">
+    <div class="post-meta">
+      {topics[post.topic] ? <a href={topicUrl(post.topic)}>{topicName(post.topic)}</a> : post.topic}
+      <time datetime={post.timeKst ? post.date + 'T' + post.timeKst + '+09:00' : post.date}>
+        {post.date}{post.timeKst && <span class="kst">{' ' + post.timeKst + ' KST'}</span>}
+      </time>
+    </div>
+    <h1>{post.title}</h1>
+  </div>
+  <div class="post-body"><Content/></div>
   <a class="back" href={'/' + lang + '/#posts'}>← {ko ? '글 목록' : 'All posts'}</a>
 </article> : <>
   {!category && <div class="hero" aria-hidden="true"></div>}

@@ -19,6 +19,10 @@ export function collectPosts(modules, topics) {
         || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) {
       throw new Error(`Invalid title or slug: ${path}`);
     }
+    if (meta.timeKst !== undefined && (typeof meta.timeKst !== 'string' ||
+        !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(meta.timeKst))) {
+      throw new Error(`Invalid timeKst (expected HH:mm): ${path}`);
+    }
     const previous = ids.get(id);
     if (previous && (previous.lang === lang || previous.slug !== slug ||
         previous.date !== date || previous.topic !== topic)) {
