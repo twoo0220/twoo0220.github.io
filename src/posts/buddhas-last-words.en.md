@@ -2,7 +2,7 @@
 lang: en
 slug: buddhas-last-words
 date: "2026-12-31"
-topic: Quotes
+topic: notes
 title: The Buddha’s Last Words
 summary: Ānanda, be islands unto yourselves. Be your own refuge, and seek refuge in no other.
 cover: /buddha.png

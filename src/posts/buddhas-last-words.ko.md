@@ -2,7 +2,7 @@
 lang: ko
 slug: buddhas-last-words
 date: "2026-12-31"
-topic: 명언
+topic: notes
 title: 석가모니의 마지막 유훈
 summary: 아난다여, 그대들은 자신을 섬으로 삼고 자신을 의지하여 머물고 남을 의지하여 머물지말라
 cover: /buddha.png

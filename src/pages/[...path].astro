@@ -1,22 +1,31 @@
 ---
 import '../style.css';
+import topics from '../topics.json';
 export function getStaticPaths() {
   const posts = Object.values(import.meta.glob('../posts/*.md', { eager: true }))
     .map(({frontmatter, Content}) => ({...frontmatter, Content}))
     .sort((a,b) => String(b.date).localeCompare(String(a.date)));
   return ['ko','en'].flatMap(lang => {
     const local = posts.filter(p => p.lang === lang);
-    const page = (path, post = null) => ({params:{path}, props:{lang, post, local,
+    const page = (path, post = null, category = null) => ({params:{path}, props:{lang, post, category,
+      local: category ? local.filter(p => p.topic === category) : local,
       translated: post && posts.some(p => p.lang !== lang && p.slug === post.slug)}});
-    return [page(lang), ...local.map(p => page(lang + '/' + p.slug, p))];
+    return [
+      page(lang),
+      ...Object.keys(topics).map(key => page(lang + '/topics/' + key, null, key)),
+      ...local.map(p => page(lang + '/' + p.slug, p))
+    ];
   });
 }
-const {lang, post, local, translated} = Astro.props;
+const {lang, post, local, translated, category} = Astro.props;
 const ko = lang === 'ko';
 const other = ko ? 'en' : 'ko';
 const brand = 'twoo';
 const motto = ko ? '빛은 빛에 이끌려 빛나리' : 'Light, drawn to light, shall shine.';
-const url = (l) => '/' + l + '/' + (post ? post.slug + '/' : '');
+const url = (l) => '/' + l + '/' + (post ? post.slug + '/' : category ? 'topics/' + category + '/' : '');
+const topicName = key => topics[key]?.[lang] ?? key;
+const topicUrl = key => '/' + lang + '/topics/' + key + '/';
+const heading = category ? topicName(category) : ko ? '최근 글' : 'Latest posts';
 const Content = post?.Content;
 ---
 <!doctype html>
@@ -25,7 +34,7 @@ const Content = post?.Content;
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <link rel='icon' href='/lumen.svg' type='image/svg+xml'/>
-  <title>{post ? post.title + ' | ' + brand : brand}</title>
+  <title>{post || category ? (post?.title ?? heading) + ' | ' + brand : brand}</title>
   <meta name="description" content={post?.summary ?? motto}/>
   <script is:inline>
     try { document.documentElement.dataset.mode = localStorage.getItem('mode') || 'dark' } catch {}
@@ -38,7 +47,7 @@ const Content = post?.Content;
 <header>
   <nav>
     <a class="logo" href={'/'+lang+'/'}><img src="/lumen.svg" width="34" height="34" alt=""/> {motto}</a>
-    <a class="home" href={'/'+lang+'/'} aria-current={!post ? 'page' : undefined}>{ko ? '홈' : 'Home'}</a>
+    <a class="home" href={'/'+lang+'/'} aria-current={!post && !category ? 'page' : undefined}>{ko ? '홈' : 'Home'}</a>
     <a href={'/'+lang+'/#posts'}>{ko ? '글 목록' : 'Posts'}</a>
     {(!post || translated) && <a class="language" lang={other} href={url(other)}>{ko ? 'English' : '한국어'}</a>}
     <button id="mode" aria-label={ko ? '밝은 화면 전환' : 'Light mode'} aria-pressed="false">
@@ -55,16 +64,20 @@ const Content = post?.Content;
     <img src={post.cover} alt={post.alt} />
     {post.imageCredit && <figcaption>{post.imageCredit}</figcaption>}
   </figure>}
-  <small>{post.topic} · {post.date}</small>
+  <small>{topics[post.topic] ? <a href={topicUrl(post.topic)}>{topicName(post.topic)}</a> : post.topic} · {post.date}</small>
   <h1>{post.title}</h1><Content/>
   <a class="back" href={'/' + lang + '/#posts'}>← {ko ? '글 목록' : 'All posts'}</a>
 </article> : <>
-  <div class="hero" aria-hidden="true"></div>
+  {!category && <div class="hero" aria-hidden="true"></div>}
   <section id="posts">
-    <h1><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4H3v17h17v-9M8 16l1-4L19 2l3 3-10 10z"/></svg>{ko ? '최근 글' : 'Latest posts'}</h1>
-    {local.length === 0 && <p class="empty">{ko ? '첫 글을 준비하고 있습니다.' : 'The first post is in the works.'}</p>}
+    <h1><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4H3v17h17v-9M8 16l1-4L19 2l3 3-10 10z"/></svg>{heading}</h1>
+    <div class="topics" role="navigation" aria-label={ko ? '글 분류' : 'Categories'}>
+      <a href={'/'+lang+'/#posts'} aria-current={!category ? 'page' : undefined}>{ko ? '전체' : 'All'}</a>
+      {Object.keys(topics).map(key => <a href={topicUrl(key)} aria-current={category === key ? 'page' : undefined}>{topicName(key)}</a>)}
+    </div>
+    {local.length === 0 && <p class="empty">{ko ? '아직 등록된 글이 없습니다.' : 'No posts yet.'}</p>}
     {local.map(p => <a class="entry" href={'/'+lang+'/'+p.slug+'/'}>
-      <div><h3>{p.title}</h3><small>{p.date} · {p.topic}</small></div><span>→</span>
+      <div><h3>{p.title}</h3><small>{p.date} · {topicName(p.topic)}</small></div><span>→</span>
     </a>)}
   </section>
 </>}
