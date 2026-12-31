@@ -16,8 +16,6 @@ const ko = lang === 'ko';
 const other = ko ? 'en' : 'ko';
 const brand = 'twoo';
 const motto = ko ? '빛은 빛에 이끌려 빛나리' : 'Light, drawn to light, shall shine.';
-const intro = ko ? '컴퓨터 공학을 공부하며 배운 것과 책을 읽다가 오래 마음에 남은 문장을 기록합니다.' : 'Notes on computer science, books, and the lines that stay with me.';
-const topics = ko ? ['컴퓨터 공학','독후감','명언'] : ['Computer Science','Books','Quotes'];
 const url = (l) => '/' + l + '/' + (post ? post.slug + '/' : '');
 const Content = post?.Content;
 ---
@@ -27,33 +25,65 @@ const Content = post?.Content;
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <link rel='icon' href='/lumen.svg' type='image/svg+xml'/>
-  <title>{post ? post.title + ' | ' + brand : brand + ' · ' + topics.join(' / ')}</title>
-  <meta name="description" content={post?.summary ?? intro}/>
+  <title>{post ? post.title + ' | ' + brand : brand}</title>
+  <meta name="description" content={post?.summary ?? motto}/>
+  <script is:inline>
+    try { document.documentElement.dataset.mode = localStorage.getItem('mode') || 'dark' } catch {}
+  </script>
   <link rel="canonical" href={new URL(url(lang), Astro.site)}/>
   {(!post || translated) && ['ko','en'].map(l =>
     <link rel="alternate" hreflang={l} href={new URL(url(l), Astro.site)}/>)}
 </head>
 <body>
-<header><a class="logo" href={'/'+lang+'/'}><img src="/lumen.svg" width="34" height="34" alt=""/> {brand}</a>
-{(!post || translated) && <a lang={other} href={url(other)}>{ko ? 'English' : '한국어'} ↗</a>}</header>
+<header>
+  <nav>
+    <a class="logo" href={'/'+lang+'/'}><img src="/lumen.svg" width="34" height="34" alt=""/> {brand}</a>
+    <a class="home" href={'/'+lang+'/'} aria-current={!post ? 'page' : undefined}>{ko ? '홈' : 'Home'}</a>
+    <a href={'/'+lang+'/#posts'}>{ko ? '글 목록' : 'Posts'}</a>
+    {(!post || translated) && <a class="language" lang={other} href={url(other)}>{ko ? 'English' : '한국어'}</a>}
+    <button id="mode" aria-label={ko ? '밝은 화면 전환' : 'Light mode'} aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2">
+        <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></g>
+        <path class="moon" d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/>
+      </svg>
+    </button>
+  </nav>
+</header>
 <main>
 {post ? <article>
   <small>{post.topic} · {post.date}</small>
   <h1>{post.title}</h1><Content/>
-  <a href={'/' + lang + '/'}>← {ko ? '글 목록' : 'All posts'}</a>
+  <a class="back" href={'/' + lang + '/#posts'}>← {ko ? '글 목록' : 'All posts'}</a>
 </article> : <>
-  <section class="intro">
-    <small>{topics.join('   /   ')}</small>
-    <h1>{motto}</h1><p>{intro}</p>
+  <section class="hero">
+    <h1 aria-label={brand}>
+      <svg viewBox="0 0 31 9" fill="currentColor" aria-hidden="true" shape-rendering="crispEdges">
+        <path d="M1 0h2v2h2v2H3v3h2v2H2V8H1V4H0V2h1zM6 2h2v5h1V4h2v3h1V2h2v6h-1v1h-3V8H9v1H7V8H6z"/>
+        <path fill-rule="evenodd" d="M16 2h5v1h1v5h-1v1h-5V8h-1V3h1zM17 4v3h3V4zM24 2h5v1h1v5h-1v1h-5V8h-1V3h1zM25 4v3h3V4z"/>
+      </svg>
+    </h1>
+    <p>{motto}</p>
   </section>
-  <h2>{ko ? '최근 글' : 'Latest posts'}</h2>
-  {local.length === 0 && <p>{ko ? '첫 글을 준비하고 있습니다.' : 'The first post is in the works.'}</p>}
-  {local.map(p => <section class="entry">
-    <small>{p.topic} · {p.date}</small>
-    <h3><a href={'/'+lang+'/'+p.slug+'/'}>{p.title}</a></h3><p>{p.summary}</p>
-  </section>)}
+  <section id="posts">
+    <h2><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4H3v17h17v-9M8 16l1-4L19 2l3 3-10 10z"/></svg>{ko ? '최근 글' : 'Latest posts'}</h2>
+    {local.length === 0 && <p class="empty">{ko ? '첫 글을 준비하고 있습니다.' : 'The first post is in the works.'}</p>}
+    {local.map(p => <a class="entry" href={'/'+lang+'/'+p.slug+'/'}>
+      <div><h3>{p.title}</h3><small>{p.date} · {p.topic}</small></div><span>→</span>
+    </a>)}
+  </section>
 </>}
 </main>
-<footer>© twoo0220</footer>
+<footer>© twoo0220 <a href="https://github.com/twoo0220">GitHub ↗</a></footer>
+<script is:inline>
+  const toggle = document.getElementById('mode');
+  const root = document.documentElement;
+  const sync = () => toggle.setAttribute('aria-pressed', String(root.dataset.mode === 'light'));
+  sync();
+  toggle.onclick = () => {
+    root.dataset.mode = root.dataset.mode === 'light' ? 'dark' : 'light';
+    sync();
+    try { localStorage.setItem('mode', root.dataset.mode) } catch {}
+  };
+</script>
 </body>
 </html>

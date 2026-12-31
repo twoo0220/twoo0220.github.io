@@ -1,3 +1,12 @@
----
-return Astro.redirect('/ko/');
----
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>twoo</title>
+    <link rel="canonical" href={new URL('/ko/', Astro.site)} />
+    <script is:inline>window.location.replace('/ko/');</script>
+    <meta http-equiv="refresh" content="0;url=/ko/" />
+    <style>html { background: #071520; }</style>
+  </head>
+  <body></body>
+</html>
