@@ -1,15 +1,15 @@
 ---
 import '../style.css';
 import topics from '../topics.json';
+import { collectPosts, writePostIndex } from '../posts.mjs';
 export function getStaticPaths() {
-  const posts = Object.values(import.meta.glob('../posts/*.md', { eager: true }))
-    .map(({frontmatter, Content}) => ({...frontmatter, Content}))
-    .sort((a,b) => String(b.date).localeCompare(String(a.date)));
+  const posts = collectPosts(import.meta.glob('../posts/**/*.md', { eager: true }), topics);
+  if (!process.env.CI) writePostIndex(posts, topics);
   return ['ko','en'].flatMap(lang => {
     const local = posts.filter(p => p.lang === lang);
     const page = (path, post = null, category = null) => ({params:{path}, props:{lang, post, category,
       local: category ? local.filter(p => p.topic === category) : local,
-      translated: post && posts.some(p => p.lang !== lang && p.slug === post.slug)}});
+      translated: post && posts.some(p => p.lang !== lang && p.id === post.id)}});
     return [
       page(lang),
       ...Object.keys(topics).map(key => page(lang + '/topics/' + key, null, key)),
